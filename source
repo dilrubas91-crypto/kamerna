@@ -42283,8 +42283,8 @@ interface <dfn interface>VideoTrack</dfn> {
    flag</span>.</p></li>
 
    <li>
-    <p><span>Queue a media element task</span> given the <span>media element</span> to run these
-    steps:</p>
+    <p><span>Queue a media element task</span> on the <span>DOM manipulation task source</span>
+      given the <span>media element</span> to run these steps:</p>
 
     <ol>
      <li><p>Unset the <span>media element</span>'s <span>pending text track change notification
@@ -42302,8 +42302,6 @@ interface <dfn interface>VideoTrack</dfn> {
   </ol>
   </div>
 
-  <p>The <span>task source</span> for the <span data-x="concept-task">tasks</span> listed in this
-  section is the <span>DOM manipulation task source</span>.</p>
 
   <hr>
 
