@@ -61470,6 +61470,8 @@ form.method === input; // => true</code></pre>
        <li>"<code data-x="attr-fe-autocomplete-sex">sex</code>"
        <li>"<code data-x="attr-fe-autocomplete-url">url</code>"
        <li>"<code data-x="attr-fe-autocomplete-photo">photo</code>"
+       <li>"<code data-x="attr-fe-autocomplete-device-eid">device-eid</code>"
+       <li>"<code data-x="attr-fe-autocomplete-device-imei">device-imei</code>"
       </ul>
 
       <p>(See the table below for descriptions of these values.)</p>
@@ -62090,6 +62092,22 @@ MIT Room 32-G524
      <td><span>Valid URL string</span>
      <td>irc://example.org/timbl,isuser
      <td><span data-x="Control Group URL">URL</span>
+    <tr>
+     <td colspan=4>"<dfn attr-value
+     for="button/autocomplete,fieldset/autocomplete,input/autocomplete,object/autocomplete,output/autocomplete,select/autocomplete,textarea/autocomplete"><code
+     data-x="attr-fe-autocomplete-device-eid">device-eid</code></dfn>"
+     <td>The Embedded Identity Document (EID), an identifier for the end user's device's eSIM, if any. <span class="warning" data-x="">User agents should only expose this identifier through select flows as it is immutable.</span>
+     <td><span>ASCII digits</span>
+     <td>00555429137255356904043868835676
+     <td><span data-x="Control Group Text">Text</span>
+    <tr>
+     <td colspan=4>"<dfn attr-value
+     for="button/autocomplete,fieldset/autocomplete,input/autocomplete,object/autocomplete,output/autocomplete,select/autocomplete,textarea/autocomplete"><code
+     data-x="attr-fe-autocomplete-device-imei">device-imei</code></dfn>"
+     <td>The International Mobile Equipment Identity (IMEI), an identifier for the end user's device, if any. <span class="warning" data-x="">User agents should only expose this identifier through select flows as it is immutable.</span>
+     <td><span>ASCII digits</span>
+     <td>490154203237518
+     <td><span data-x="Control Group Text">Text</span>
   </table>
 
   <p>The groups correspond to controls as follows:</p>
@@ -62630,6 +62648,14 @@ MIT Room 32-G524
        <td>Normal
       <tr>
        <td>"<code data-x="attr-fe-autocomplete-photo">photo</code>"
+       <td>3
+       <td>Normal
+      <tr>
+       <td>"<code data-x="attr-fe-autocomplete-device-eid">device-eid</code>"
+       <td>3
+       <td>Normal
+      <tr>
+       <td>"<code data-x="attr-fe-autocomplete-device-imei">device-imei</code>"
        <td>3
        <td>Normal
      <tbody>
@@ -161750,6 +161776,7 @@ INSERT INTERFACES HERE
   Rafa&#x0142; Mi&#x0142;ecki,
   Rahim Abdi,
   Rahul Purohit,
+  Raj Chaugule,
   Raj Doshi,
   Rajas Moonka,
   Rakina Zata Amni,
@@ -161844,6 +161871,7 @@ INSERT INTERFACES HERE
   Shannon Moeller,
   Shanti Rao,
   Shaun Inman,
+  Sherman Jin,
   Shiino Yuki, <!-- yuki3 on GitHub -->
   贺师俊 (HE Shi-Jun), <!-- hax on GitHub -->
   Shiki Okasaka,
