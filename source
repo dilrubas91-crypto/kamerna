@@ -145982,12 +145982,6 @@ document.body.appendChild(text);
 
    <!-- see also applet/marquee/object lower down -->
 
-   <dt>An end tag whose tag name is "sarcasm"</dt>
-   <dd>
-    <p>Take a deep breath, then act as described in the "any other end
-    tag" entry below.</p>
-   </dd>
-
    <!-- ADOPTION AGENCY ELEMENTS
         Mozilla-only: bdo blink del ins sub sup q
         Safari-only: code dfn kbd nobr samp var wbr
@@ -161039,6 +161033,7 @@ INSERT INTERFACES HERE
   Brian Birtles,
   Brian Blakely,
   Brian Campbell,
+  Brian Drake, <!-- BrianJDrake on GitHub -->
   Brian Korver,
   Brian Kuhn,
   Brian M. Dube,
