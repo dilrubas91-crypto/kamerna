@@ -3354,6 +3354,7 @@ a.setAttribute('href', 'https://example.com/'); // change the content attribute 
      <li>The <dfn data-x-href="https://dom.spec.whatwg.org/#concept-element-attribute">attribute list</dfn> concept</li>
      <li>The <dfn data-x="concept-cd-data" data-x-href="https://dom.spec.whatwg.org/#concept-cd-data">data</dfn> of a <code>CharacterData</code> node and its
              <dfn data-x-href="https://dom.spec.whatwg.org/#concept-cd-replace">replace data</dfn> algorithm</li>
+     <li>The <dfn data-x="concept-pi-target" data-x-href="https://dom.spec.whatwg.org/#concept-pi-target">target</dfn> of a <code>ProcessingInstruction</code> node</li>
      <li>The <dfn data-x-href="https://dom.spec.whatwg.org/#concept-child-text-content">child text content</dfn> of a node</li>
      <li>The <dfn data-x-href="https://dom.spec.whatwg.org/#concept-descendant-text-content">descendant text content</dfn> of a node</li>
      <li>The <dfn data-x="concept-doctype-name" data-x-href="https://dom.spec.whatwg.org/#concept-doctype-name">name</dfn>,
@@ -139202,6 +139203,58 @@ dictionary <dfn dictionary>StorageEventInit</dfn> : <span>EventInit</span> {
   &lt;!--></code>.</p>
 
 
+  <h4>Processing instructions</h4>
+
+  <p>A processing instruction marks a location in a document for further processing.</p>
+
+  <div algorithm>
+  <p><dfn data-x="syntax-processing-instruction">Processing instructions</dfn> must have the following format:</p>
+
+  <ol>
+   <li>"<code data-x="">&lt;?</code>".</li>
+
+   <li>A <span data-x="syntax-pi-target">target</span>.</li>
+
+   <li>Zero or more <span>ASCII whitespace</span>. If there is to be <span
+   data-x="syntax-pi-data">data</span> in the next step, there must be one or more <span>ASCII
+   whitespace</span>.</li>
+
+   <li>Optionally, <span data-x="syntax-pi-data">data</span>.</li>
+
+   <li>Optionally, U+003F (?).</li>
+
+   <li>U+003E (>).</li>
+  </ol>
+
+ <p>The <dfn data-x="syntax-pi-target">target</dfn> consists of <span>ASCII alphanumeric</span> and
+ U+002D (-) code points. It must start with an <span>ASCII alpha</span> and must not equal "<code
+ data-x="">xml</code>" or "<code data-x="">xml-stylesheet</code>".</p>
+
+ <p>The <dfn data-x="syntax-pi-data">data</dfn> is <span data-x="syntax-text">text</span>, with the
+ additional restriction that the text must not contain U+003E (>), nor end with U+003F (?).</p>
+ </div>
+
+ <div class="note">
+  <p>Processing instructions in the HTML syntax have some notable differences to
+  <a href="https://www.w3.org/TR/xml/#sec-pi">processing instructions in XML</a>:</p>
+
+  <ul>
+   <li><p>In HTML, a processing instruction can end with "<code data-x="">&gt;</code>" or
+   "<code data-x="">?&gt;</code>", while in XML it can only end with
+   "<code data-x="">?&gt;</code>". This is for compatibility with previously specified behavior of
+   the "<code data-x="">&lt;?</code>" syntax, which was treated as a <span
+   data-x="bogus comment state">bogus comment</span>, ending with
+   "<code data-x="">&gt;</code>".</p></li>
+
+   <li><p>In HTML, "<code data-x="">&lt;?xml ...?&gt;</code>" and
+   "<code data-x="">&lt;?xml-stylesheet ...?&gt;</code>" specifically are not parsed as processing
+   instructions but instead treated as <span data-x="bogus comment state">bogus comments</span>.
+   This is for compatibility with existing HTML content, where such syntax is relatively
+   common.</p></li>
+  </ul>
+ </div>
+
+
 <!--HTMLPARSER-->
 
   <div w-nodev>
@@ -139381,6 +139434,15 @@ dictionary <dfn dictionary>StorageEventInit</dfn> : <span>EventInit</span> {
      reference end state</span>.</p>
 
     <tr>
+     <td><dfn data-x="parse-error-disallowed-processing-instruction-target">disallowed-processing-instruction-target</dfn>
+     <td>
+      <p>This error occurs if the parser encounters a <span data-x="syntax-pi-target">processing
+      instruction target</span> that is "<code data-x="">xml</code>" or "<code
+      data-x="">xml-stylesheet</code>". The preceding U+003F (?) and all content that follows up to
+      a U+003E (>) (if present) or to the end of the <span>input stream</span> is treated as a
+      comment.</p>
+
+    <tr>
      <td><dfn data-x="parse-error-duplicate-attribute">duplicate-attribute</dfn>
      <td><p>This error occurs if the parser encounters an <span
      data-x="syntax-attributes">attribute</span> in a tag that already has an attribute with the
@@ -139424,6 +139486,13 @@ dictionary <dfn dictionary>StorageEventInit</dfn> : <span>EventInit</span> {
      <td><p>This error occurs if the parser encounters the end of the input stream in a <span
      data-x="syntax-doctype">DOCTYPE</span>. In such a case, if the DOCTYPE is correctly placed as a
      document preamble, the parser sets the <code>Document</code> to <span>quirks mode</span>.</p>
+
+    <tr>
+     <td><dfn data-x="parse-error-eof-in-processing-instruction">eof-in-processing-instruction</dfn>
+     <td><p>This error occurs if the parser encounters the end of the <span>input stream</span> in a
+     <span data-x="syntax-processing-instruction">processing instruction</span> (e.g., <code
+     data-x="">&lt;?</code> or <code data-x="">&lt;?marker name=</code>). Such processing
+     instructions are ignored.</p>
 
     <tr>
      <td><dfn data-x="parse-error-eof-in-script-html-comment-like-text">eof-in-script-html-comment-like-text</dfn>
@@ -139474,11 +139543,20 @@ dictionary <dfn dictionary>StorageEventInit</dfn> : <span>EventInit</span> {
      and if the <span>parser cannot change the mode flag</span> is false, sets the <code>Document</code>
      to <span>quirks mode</span>.</p>
 
+     <tr>
+     <td><dfn data-x="parse-error-invalid-first-character-of-processing-instruction-target">invalid-first-character-of-processing-instruction-target</dfn>
+     <td>
+      <p>This error occurs if the parser encounters a <span>code point</span> that is not an
+      <span>ASCII alpha</span> where the first code point of a <span
+      data-x="syntax-pi-target">processing instruction target</span> is expected. The preceding
+      U+003F (?) and all content that follows up to a U+003E (>) (if present) or to the end of the
+      <span>input stream</span> is treated as a comment.</p>
+
     <tr>
      <td><dfn data-x="parse-error-invalid-first-character-of-tag-name">invalid-first-character-of-tag-name</dfn>
      <td>
       <p>This error occurs if the parser encounters a <span>code point</span> that is not an
-      <span>ASCII alpha</span> where first code point of a <span data-x="syntax-start-tag">start
+      <span>ASCII alpha</span> where the first code point of a <span data-x="syntax-start-tag">start
       tag</span> name or an <span data-x="syntax-end-tag">end tag</span> name is expected. If a
       start tag was expected such code point and a preceding U+003C (&lt;) is treated as text
       content, and all content that follows is treated as markup. Whereas, if an end tag was
@@ -139498,6 +139576,15 @@ dictionary <dfn dictionary>StorageEventInit</dfn> : <span>EventInit</span> {
       <p class="note">While the first code point of a tag name is limited to an <span>ASCII
       alpha</span>, a wide range of code points (including <span>ASCII digits</span>) is allowed in
       subsequent positions.</p>
+
+    <tr>
+     <td><dfn data-x="parse-error-invalid-processing-instruction-target">invalid-processing-instruction-target</dfn>
+     <td>
+      <p>This error occurs if the parser encounters a <span>code point</span> that is not an
+      <span>ASCII alphanumeric</span> or U+002D (-) where a <span
+      data-x="syntax-pi-target">processing instruction target</span> is expected. The preceding
+      U+003F (?) and all content that follows up to a U+003E (>) (if present) or to the end of the
+      <span>input stream</span> is treated as a comment.</p>
 
     <tr>
      <td><dfn data-x="parse-error-missing-attribute-value">missing-attribute-value</dfn>
@@ -139753,29 +139840,6 @@ dictionary <dfn dictionary>StorageEventInit</dfn> : <span>EventInit</span> {
      <td><p>This error occurs if the parser encounters a U+0000 NULL <span>code point</span> in the
      <span>input stream</span> in certain positions. In general, such code points are either
      ignored or, for security reasons, replaced with a U+FFFD REPLACEMENT CHARACTER.</p>
-
-    <tr>
-     <td><dfn data-x="parse-error-unexpected-question-mark-instead-of-tag-name">unexpected-question-mark-instead-of-tag-name</dfn>
-     <td>
-      <p>This error occurs if the parser encounters a U+003F (?) <span>code point</span> where first
-      code point of a <span data-x="syntax-start-tag">start tag</span> name is expected. The U+003F
-      (?) and all content that follows up to a U+003E (>) code point (if present) or to the end of
-      the <span>input stream</span> is treated as a comment.</p>
-
-      <div class="example">
-       <p>For example, consider the following markup:</p>
-
-       <pre><code class="html">&lt;?xml-stylesheet type="text/css" href="style.css"?></code></pre>
-
-       <p>This will be parsed into:</p>
-
-       <ul class="domTree"><li class="t8"><code>#comment</code>: <span data-x="">?xml-stylesheet type="text/css" href="style.css"?</span></li><li class="t1"><code>html</code><ul><li class="t1"><code>head</code></li><li class="t1"><code>body</code></li></ul></li></ul>
-      </div>
-
-      <p class="note">The common reason for this error is an XML processing instruction (e.g., <code
-      data-x="">&lt;?xml-stylesheet type="text/css" href="style.css"?></code>) or an XML declaration
-      (e.g., <code data-x="">&lt;?xml version="1.0" encoding="UTF-8"?></code>) being used in
-      HTML.</p>
 
     <tr>
      <td><dfn data-x="parse-error-unexpected-solidus-in-tag">unexpected-solidus-in-tag</dfn>
@@ -141488,6 +141552,16 @@ dictionary <dfn dictionary>StorageEventInit</dfn> : <span>EventInit</span> {
   </div>
 
   <div algorithm>
+  <p>To <dfn>convert the temporary buffer to a comment</dfn>, create a comment token whose data is
+  the concatenation of "<code data-x="">?</code>" and the <span data-x="code point">code
+  points</span> in the <var data-x="temporary buffer">temporary buffer</var>, in the order they were
+  added to the buffer.</p>
+
+  <p class="note">This is used when a processing instruction is found to have an invalid target and
+  is instead treated as a bogus comment.</p>
+  </div>
+
+  <div algorithm>
   <p id="check-parser-pause-flag">Before each step of the tokenizer, the user agent must first check
   the <span>parser pause flag</span>. If it is true, then the tokenizer must abort the processing of
   any nested invocations of the tokenizer, yielding control back to the caller.</p>
@@ -141643,10 +141717,8 @@ dictionary <dfn dictionary>StorageEventInit</dfn> : <span>EventInit</span> {
    the <span>tag name state</span>.
 
    <dt>U+003F QUESTION MARK (?)</dt>
-   <dd>This is an <span
-   data-x="parse-error-unexpected-question-mark-instead-of-tag-name">unexpected-question-mark-instead-of-tag-name</span>
-   <span>parse error</span>. Create a comment token whose data is the empty string.
-   <span>Reconsume</span> in the <span>bogus comment state</span>.</dd>
+   <dd>Set the <var data-x="temporary buffer">temporary buffer</var> to the empty string. Switch to
+   the <span>processing instruction open state</span>.</dd>
 
    <dt>EOF</dt>
    <dd>This is an <span data-x="parse-error-eof-before-tag-name">eof-before-tag-name</span>
@@ -143643,6 +143715,150 @@ dictionary <dfn dictionary>StorageEventInit</dfn> : <span>EventInit</span> {
 
 
 
+  <h5><dfn>Processing instruction open state</dfn></h5>
+
+  <div algorithm>
+  <p>Consume the <span>next input character</span>:</p>
+
+  <dl class="switch">
+   <dt><span>ASCII alpha</span></dt>
+   <dd><span>Reconsume</span> in the <span>processing instruction target state</span>.
+
+   <dt>EOF</dt>
+   <dd>This is an <span data-x="parse-error-eof-in-processing-instruction">eof-in-processing-instruction</span>
+   <span>parse error</span>. Emit an end-of-file token.</dd>
+
+   <dt>Anything else</dt>
+   <dd>This is an <span data-x="parse-error-invalid-first-character-of-processing-instruction-target">invalid-first-character-of-processing-instruction-target</span>
+   <span>parse error</span>. <span>Convert the temporary buffer to a comment</span>.
+   <span>Reconsume</span> in the <span>bogus comment state</span>.</dd>
+  </dl>
+  </div>
+
+
+
+  <h5><dfn>Processing instruction target state</dfn></h5>
+
+  <div algorithm>
+  <p>Consume the <span>next input character</span>:</p>
+
+  <dl class="switch">
+   <dt>U+0009 CHARACTER TABULATION (tab)</dt>
+   <dt>U+000A LINE FEED (LF)</dt>
+   <dt>U+000C FORM FEED (FF)</dt>
+   <!--<dt>U+000D CARRIAGE RETURN (CR)</dt>-->
+   <dt>U+0020 SPACE</dt>
+   <dt>U+003F QUESTION MARK (?)</dt>
+   <dt>U+003E GREATER-THAN SIGN (&gt;)</dt>
+   <dd>
+    <p>Let <var>target</var> be the <var data-x="temporary buffer">temporary buffer</var>,
+    <span>converted to ASCII lowercase</span>.</p>
+
+    <p>If <var>target</var> is "<code data-x="">xml</code>" or "<code
+    data-x="">xml-stylesheet</code>":</p>
+
+    <ol>
+     <li><p>This is a <span data-x="parse-error-disallowed-processing-instruction-target">disallowed-processing-instruction-target</span>
+     <span>parse error</span>.</p></li>
+
+     <li><p><span>Convert the temporary buffer to a comment</span>.</p></li>
+
+     <li><p><span>Reconsume</span> in the <span>bogus comment state</span>.</p></li>
+    </ol>
+
+    <p>Otherwise:</p>
+
+    <ol>
+     <li><p>Create a processing instruction token whose target is <var>target</var> and data is the
+     empty string.</p></li>
+
+     <li><p><span>Reconsume</span> in the <span>after processing instruction target
+     state</span>.</p></li>
+    </ol>
+   </dd>
+
+   <dt><span>ASCII alphanumeric</span></dt>
+   <dt>U+002D HYPHEN-MINUS (-)</dt>
+   <dd>Append the <span>current input character</span> to the <var data-x="temporary
+   buffer">temporary buffer</var>.</dd>
+
+   <dt>EOF</dt>
+   <dd>This is an <span data-x="parse-error-eof-in-processing-instruction">eof-in-processing-instruction</span>
+   <span>parse error</span>. Emit an end-of-file token.</dd>
+
+   <dt>Anything else</dt>
+   <dd>This is an <span data-x="parse-error-invalid-processing-instruction-target">invalid-processing-instruction-target</span>
+   <span>parse error</span>. <span>Convert the temporary buffer to a comment</span>.
+   <span>Reconsume</span> in the <span>bogus comment state</span>.</dd>
+  </dl>
+  </div>
+
+
+
+  <h5><dfn>After processing instruction target state</dfn></h5>
+
+  <div algorithm>
+  <p>Consume the <span>next input character</span>:</p>
+
+  <dl class="switch">
+   <dt>U+0009 CHARACTER TABULATION (tab)</dt>
+   <dt>U+000A LINE FEED (LF)</dt>
+   <dt>U+000C FORM FEED (FF)</dt>
+   <!--<dt>U+000D CARRIAGE RETURN (CR)</dt>-->
+   <dt>U+0020 SPACE</dt>
+   <dd>Ignore the character.</dd>
+
+   <dt>Anything else</dt>
+   <dd><span>Reconsume</span> in the <span>processing instruction data state</span>.</dd>
+  </dl>
+  </div>
+
+
+
+  <h5><dfn>Processing instruction data state</dfn></h5>
+
+  <div algorithm>
+  <p>Consume the <span>next input character</span>:</p>
+
+  <dl class="switch">
+   <dt>U+003F QUESTION MARK (?)</dt>
+   <dd>Switch to the <span>processing instruction questionable state</span>.</dd>
+
+   <dt>U+003E GREATER-THAN SIGN (&gt;)</dt>
+   <dd>Switch to the <span>data state</span>. Emit the current processing instruction token.</dd>
+
+   <dt>EOF</dt>
+   <dd>This is an <span data-x="parse-error-eof-in-processing-instruction">eof-in-processing-instruction</span>
+   <span>parse error</span>. Emit an end-of-file token.</dd>
+
+   <dt>Anything else</dt>
+   <dd>Append the <span>current input character</span> to the current processing instruction token's data.</dd>
+  </dl>
+  </div>
+
+
+
+  <h5><dfn>Processing instruction questionable state</dfn></h5>
+
+  <div algorithm>
+  <p>Consume the <span>next input character</span>:</p>
+
+  <dl class="switch">
+   <dt>U+003E GREATER-THAN SIGN (&gt;)</dt>
+   <dd>Switch to the <span>data state</span>. Emit the processing instruction token.</dd>
+
+   <dt>EOF</dt>
+   <dd>This is an <span data-x="parse-error-eof-in-processing-instruction">eof-in-processing-instruction</span>
+   <span>parse error</span>. Emit an end-of-file token.</dd>
+
+   <dt>Anything else</dt>
+   <dd>Append U+003F (?) to the current processing instruction token's data. <span>Reconsume</span>
+   in the <span>processing instruction data state</span>.</dd>
+  </dl>
+  </div>
+
+
+
   <h5><dfn>Character reference state</dfn></h5>
 
   <div algorithm>
@@ -144544,6 +144760,26 @@ document.body.appendChild(text);
   </ol>
   </div>
 
+  <div algorithm>
+  <p>When the steps below require the user agent to <dfn>insert a processing instruction</dfn> while
+  processing a processing instruction token, the user agent must run the following steps:</p>
+
+  <ol>
+   <li><p>Let <var>target</var> be the target given in the processing instruction token being
+   processed.</p></li>
+
+   <li><p>Let <var>data</var> be the data given in the processing instruction token being
+   processed.</p></li>
+
+   <li><p>Create a <code>ProcessingInstruction</code> node whose <span
+   data-x="concept-pi-target">target</span> is <var>target</var>, <span
+   data-x="concept-cd-data">data</span> is <var>data</var>, and <span>node document</span> is the
+   same as that of the node in which the <var>adjusted insertion location</var> finds itself.</p>
+
+   <li><p>Insert the newly created node at the <var>adjusted insertion location</var>.</p></li>
+  </ol>
+  </div>
+
   <h5>Parsing elements that contain only text</h5>
 
   <div algorithm>
@@ -144622,6 +144858,12 @@ document.body.appendChild(text);
    <dt>A comment token</dt>
    <dd>
     <p><span>Insert a comment</span> as the last child of the <code>Document</code> object.</p>
+   </dd>
+
+   <dt>A processing instruction token</dt>
+   <dd>
+    <p><span>Insert a processing instruction</span> as the last child of the <code>Document</code>
+    object.</p>
    </dd>
 
    <dt>A DOCTYPE token</dt>
@@ -144767,6 +145009,12 @@ document.body.appendChild(text);
     <p><span>Insert a comment</span> as the last child of the <code>Document</code> object.</p>
    </dd>
 
+   <dt>A processing instruction token</dt>
+   <dd>
+    <p><span>Insert a processing instruction</span> as the last child of the <code>Document</code>
+    object.</p>
+   </dd>
+
    <dt>A character token that is one of U+0009 CHARACTER TABULATION, U+000A LINE FEED (LF), U+000C
    FORM FEED (FF), U+000D CARRIAGE RETURN (CR), or U+0020 SPACE</dt>
    <dd>
@@ -144829,6 +145077,11 @@ document.body.appendChild(text);
    <dt>A comment token</dt>
    <dd>
     <p><span>Insert a comment</span>.</p>
+   </dd>
+
+   <dt>A processing instruction token</dt>
+   <dd>
+    <p><span>Insert a processing instruction</span>.</p>
    </dd>
 
    <dt>A DOCTYPE token</dt>
@@ -144901,6 +145154,11 @@ document.body.appendChild(text);
    <dt>A comment token</dt>
    <dd>
     <p><span>Insert a comment</span>.</p>
+   </dd>
+
+   <dt>A processing instruction token</dt>
+   <dd>
+    <p><span>Insert a processing instruction</span>.</p>
    </dd>
 
    <dt>A DOCTYPE token</dt>
@@ -145326,6 +145584,11 @@ document.body.appendChild(text);
     <p><span>Insert a comment</span>.</p>
    </dd>
 
+   <dt>A processing instruction token</dt>
+   <dd>
+    <p><span>Insert a processing instruction</span>.</p>
+   </dd>
+
    <dt>A DOCTYPE token</dt>
    <dd>
     <p><span>Parse error</span>. Ignore the token.</p>
@@ -145447,6 +145710,11 @@ document.body.appendChild(text);
    <dt>A comment token</dt>
    <dd>
     <p><span>Insert a comment</span>.</p>
+   </dd>
+
+   <dt>A processing instruction token</dt>
+   <dd>
+    <p><span>Insert a processing instruction</span>.</p>
    </dd>
 
    <dt>A DOCTYPE token</dt>
@@ -146812,6 +147080,11 @@ document.body.appendChild(text);
     <p><span>Insert a comment</span>.</p>
    </dd>
 
+   <dt>A processing instruction token</dt>
+   <dd>
+    <p><span>Insert a processing instruction</span>.</p>
+   </dd>
+
    <dt>A DOCTYPE token</dt>
    <dd>
     <p><span>Parse error</span>. Ignore the token.</p>
@@ -147139,6 +147412,11 @@ document.body.appendChild(text);
     <p><span>Insert a comment</span>.</p>
    </dd>
 
+   <dt>A processing instruction token</dt>
+   <dd>
+    <p><span>Insert a processing instruction</span>.</p>
+   </dd>
+
    <dt>A DOCTYPE token</dt>
    <dd>
     <p><span>Parse error</span>. Ignore the token.</p>
@@ -147453,7 +147731,7 @@ document.body.appendChild(text);
    <dt>A start tag whose tag name is one of: "caption", "col",
    "colgroup", "tbody", "td", "tfoot", "th", "thead", "tr"</dt>
    <dd>
-    <p><span>Assert</span>: The <span>stack of open elements</span> <span data-x="has an element in
+    <p><span>Assert</span>: the <span>stack of open elements</span> <span data-x="has an element in
     table scope">has a <code>td</code> or <code>th</code> element in table scope</span>.</p>
     <!-- Because "in row" only switches to "in cell" if a td or th element is on the stack
     and the rules for resetting the insertion mode only yield "in cell" if last is false
@@ -147668,6 +147946,12 @@ document.body.appendChild(text);
     open elements</span> (the <code>html</code> element).</p>
    </dd>
 
+   <dt>A processing instruction token</dt>
+   <dd>
+    <p><span>Insert a processing instruction</span> as the last child of the first element in the
+    <span>stack of open elements</span> (the <code>html</code> element).</p>
+   </dd>
+
    <dt>A DOCTYPE token</dt>
    <dd>
     <p><span>Parse error</span>. Ignore the token.</p>
@@ -147719,6 +148003,11 @@ document.body.appendChild(text);
    <dt>A comment token</dt>
    <dd>
     <p><span>Insert a comment</span>.</p>
+   </dd>
+
+   <dt>A processing instruction token</dt>
+   <dd>
+    <p><span>Insert a processing instruction</span>.</p>
    </dd>
 
    <dt>A DOCTYPE token</dt>
@@ -147806,6 +148095,11 @@ document.body.appendChild(text);
     <p><span>Insert a comment</span>.</p>
    </dd>
 
+   <dt>A processing instruction token</dt>
+   <dd>
+    <p><span>Insert a processing instruction</span>.</p>
+   </dd>
+
    <dt>A DOCTYPE token</dt>
    <dd>
     <p><span>Parse error</span>. Ignore the token.</p>
@@ -147856,6 +148150,12 @@ document.body.appendChild(text);
     <p><span>Insert a comment</span> as the last child of the <code>Document</code> object.</p>
    </dd>
 
+   <dt>A processing instruction token</dt>
+   <dd>
+    <p><span>Insert a processing instruction</span> as the last child of the <code>Document</code>
+    object.</p>
+   </dd>
+
    <dt>A DOCTYPE token</dt>
    <dt>A character token that is one of U+0009 CHARACTER TABULATION, U+000A LINE FEED (LF), U+000C
    FORM FEED (FF), U+000D CARRIAGE RETURN (CR), or U+0020 SPACE</dt>
@@ -147891,6 +148191,12 @@ document.body.appendChild(text);
    <dt>A comment token</dt>
    <dd>
     <p><span>Insert a comment</span> as the last child of the <code>Document</code> object.</p>
+   </dd>
+
+   <dt>A processing instruction token</dt>
+   <dd>
+    <p><span>Insert a processing instruction</span> as the last child of the <code>Document</code>
+    object.</p>
    </dd>
 
    <dt>A DOCTYPE token</dt>
@@ -147952,6 +148258,11 @@ document.body.appendChild(text);
    <dt>A comment token</dt>
    <dd>
     <p><span>Insert a comment</span>.</p>
+   </dd>
+
+   <dt>A processing instruction token</dt>
+   <dd>
+    <p><span>Insert a processing instruction</span>.</p>
    </dd>
 
    <dt>A DOCTYPE token</dt>
