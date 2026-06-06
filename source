@@ -92,7 +92,7 @@
      <a class="changes" href="https://github.com/whatwg/html"><span data-x=""><strong>Contribute on GitHub</strong> <code data-x="">whatwg/html repository</code></span></a>
      <a class="changes" href="https://github.com/whatwg/html/commits"><span data-x=""><strong>Commits</strong> <code data-x="">on GitHub</code></span></a>
      <a w-nosnap class="changes" href="/commit-snapshots/[SHA]" id="commit-snapshot-link"><span data-x=""><strong>Snapshot</strong> <code data-x="">as of this commit</code></span></a>
-     <a class="changes" href="https://twitter.com/htmlstandard"><span data-x=""><strong>Twitter Updates</strong> <code data-x="">@htmlstandard</code></span></a>
+     <a class="changes" href="https://x.com/htmlstandard"><span data-x=""><strong>Twitter Updates</strong> <code data-x="">@htmlstandard</code></span></a>
     </div>
     <div>
      <a class="feedback" href="https://github.com/whatwg/html/issues"><span data-x=""><strong>Open Issues</strong> <code data-x="">filed on GitHub</code></span></a>
@@ -161539,6 +161539,7 @@ INSERT INTERFACES HERE
   Lenny Domnitser,
   Leonard Rosenthol,
   Leons Petrazickis,
+  Linus Tucker, <!-- MrStarfleetCommand on GitHub -->
   Liviu Tinta,
   Lobotom Dysmon,
   Logan<!-- on moz irc -->,
