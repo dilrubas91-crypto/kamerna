@@ -51181,8 +51181,9 @@ interface <dfn interface>HTMLInputElement</dfn> : <span>HTMLElement</span> {
   <p>The <span data-x="concept-node-clone-ext">cloning steps</span> for <code>input</code> elements
   given <var>node</var>, <var>copy</var>, and <var>subtree</var> are to propagate the <span
   data-x="concept-fe-value">value</span>, <span data-x="concept-fe-dirty">dirty value flag</span>,
-  <span data-x="concept-fe-checked">checkedness</span>, and <span
-  data-x="concept-input-checked-dirty-flag">dirty checkedness flag</span> from <var>node</var> to
+  <span data-x="concept-fe-checked">checkedness</span>, <span
+  data-x="concept-input-checked-dirty-flag">dirty checkedness flag</span>, and <span
+  data-x="concept-input-indeterminate">indeterminateness</span> from <var>node</var> to
   <var>copy</var>.</p>
   </div>
 
@@ -51225,8 +51226,8 @@ interface <dfn interface>HTMLInputElement</dfn> : <span>HTMLElement</span> {
    <li><p>If this element's <code data-x="attr-input-type">type</code> attribute is in the <span
    data-x="attr-input-type-checkbox">Checkbox state</span>, then set this element's <span
    data-x="concept-fe-checked">checkedness</span> to its opposite value (i.e. true if it is false,
-   false if it is true) and set this element's <code
-   data-x="dom-input-indeterminate">indeterminate</code> IDL attribute to false.</p></li>
+   false if it is true) and set this element's <span
+   data-x="concept-input-indeterminate">indeterminateness</span> to false.</p></li>
 
    <li><p>If this element's <code data-x="attr-input-type">type</code> attribute is in the <span
    data-x="attr-input-type-radio">Radio Button state</span>, then get a reference to the element in
@@ -51243,8 +51244,8 @@ interface <dfn interface>HTMLInputElement</dfn> : <span>HTMLElement</span> {
   <ol>
    <li><p>If the element's <code data-x="attr-input-type">type</code> attribute is in the <span
    data-x="attr-input-type-checkbox">Checkbox state</span>, then set the element's <span
-   data-x="concept-fe-checked">checkedness</span> and the element's <code
-   data-x="dom-input-indeterminate">indeterminate</code> IDL attribute back to the values they had
+   data-x="concept-fe-checked">checkedness</span> and the element's <span
+   data-x="concept-input-indeterminate">indeterminateness</span> back to the values they had
    before the <span>legacy-pre-activation behavior</span> was run.</p></li>
 
    <li><p>If this element's <code data-x="attr-input-type">type</code> attribute is in the <span
@@ -51356,12 +51357,23 @@ interface <dfn interface>HTMLInputElement</dfn> : <span>HTMLElement</span> {
 
   <div w-nodev>
 
+  <p>Each <code>input</code> element has an <dfn
+  data-x="concept-input-indeterminate">indeterminateness</dfn>, a boolean which is initially false.
+  It only has an effect on <span data-x="attr-input-type-checkbox">checkbox</span> controls,
+  including their rendering and accessibility semantics. An <code>input</code> element's
+  indeterminateness is independent of its <span
+  data-x="concept-fe-checked">checkedness</span>.</p>
+
   <div algorithm>
   <p>The <dfn attribute for="HTMLInputElement"><code
-  data-x="dom-input-indeterminate">indeterminate</code></dfn> IDL attribute must initially be set to
-  false. On getting, it must return the last value it was set to. On setting, it must be set to the
-  new value. It has no effect except for changing the appearance of <span
-  data-x="attr-input-type-checkbox">checkbox</span> controls.</p>
+  data-x="dom-input-indeterminate">indeterminate</code></dfn> getter steps are to return
+  <span>this</span>'s <span data-x="concept-input-indeterminate">indeterminateness</span>.</p>
+  </div>
+
+  <div algorithm>
+  <p>The <code data-x="dom-input-indeterminate">indeterminate</code> setter steps are to set
+  <span>this</span>'s <span data-x="concept-input-indeterminate">indeterminateness</span> to the
+  given value.</p>
   </div>
 
   <div algorithm>
@@ -53831,14 +53843,9 @@ ldh-str       = &lt; as defined in <a href="https://www.rfc-editor.org/rfc/rfc10
   <p>The <code>input</code> element <span>represents</span> a two-state control that represents the
   element's <span data-x="concept-fe-checked">checkedness</span> state. If the element's <span
   data-x="concept-fe-checked">checkedness</span> state is true, the control represents a positive
-  selection, and if it is false, a negative selection. If the element's <code
-  data-x="dom-input-indeterminate">indeterminate</code> IDL attribute is set to true, then the
-  control's selection should be obscured as if the control was in a third, indeterminate, state.</p>
-
-  <p class="note">The control is never a true tri-state control, even if the element's <code
-  data-x="dom-input-indeterminate">indeterminate</code> IDL attribute is set to true. The <code
-  data-x="dom-input-indeterminate">indeterminate</code> IDL attribute only gives the appearance of a
-  third state.</p>
+  selection, and if it is false, a negative selection. If the element's <span
+  data-x="concept-input-indeterminate">indeterminateness</span> is true, then the
+  control's selection should be obscured.</p>
 
   <div w-nodev>
 
@@ -80584,8 +80591,8 @@ Demos:
 
     <ul>
      <li><code>input</code> elements whose <code data-x="attr-input-type">type</code> attribute is in
-     the <span data-x="attr-input-type-checkbox">Checkbox</span> state and whose <code
-     data-x="dom-input-indeterminate">indeterminate</code> IDL attribute is set to true</li>
+     the <span data-x="attr-input-type-checkbox">Checkbox</span> state and whose <span
+     data-x="concept-input-indeterminate">indeterminateness</span> is true</li>
 
      <li><code>input</code> elements whose <code data-x="attr-input-type">type</code> attribute is in
      the <span data-x="attr-input-type-radio">Radio Button</span> state and whose <span>radio button
