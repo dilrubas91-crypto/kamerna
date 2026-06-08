@@ -38753,6 +38753,11 @@ interface <dfn interface>MediaError</dfn> {
     </ol>
    </li>
 
+   <li><p>If the <span>media element</span>'s <span data-x="concept-media-muted-state">muted
+   state</span> is "<code data-x="">initial</code>", then set its <span
+   data-x="concept-media-muted-state">muted state</span> to the value of its <code
+   data-x="dom-media-defaultMuted">defaultMuted</code> attribute.</p></li>
+
    <li><p>Set the <code data-x="dom-media-playbackRate">playbackRate</code> attribute to the value of
    the <code data-x="dom-media-defaultPlaybackRate">defaultPlaybackRate</code> attribute.</p></li>
 
@@ -43790,10 +43795,6 @@ red:89
   <ul>
    <li><p>Its <span data-x="concept-media-muted-state">muted state</span> is true.</p></li>
 
-   <li><p>Its <span data-x="concept-media-muted-state">muted state</span> is "<code
-   data-x="">default</code>" and it has a <code data-x="attr-media-muted">muted</code> content
-   attribute.</p></li>
-
    <li><p>The <span>direction of playback</span> is backwards.</p></li>
 
    <li><p>Its <code data-x="dom-media-playbackRate">playbackRate</code> is so low or so high that the
@@ -43801,10 +43802,10 @@ red:89
   </ul>
 
   <p>Each <span>media element</span> has a <dfn data-x="concept-media-muted-state">muted
-  state</dfn>, which is either true, false, or "<code data-x="">default</code>"; it is initially "<code
-  data-x="">default</code>". User agents may <span>set the muted state</span> of a <span>media
-  element</span> to true or false (e.g., remembering the last set value across sessions, on a
-  per-site basis or otherwise).</p>
+  state</dfn>, which is either true, false, or "<code data-x="">initial</code>"; it is initially
+  "<code data-x="">initial</code>". User agents may <span>set the muted state</span> of a
+  <span>media element</span> to true or false (e.g., remembering the last set value across sessions,
+  on a per-site basis or otherwise).</p>
 
   <div algorithm>
   <p>To <dfn export>set the muted state</dfn> of a <span>media element</span> <var>element</var> to
@@ -43862,6 +43863,26 @@ red:89
    silent, and 1.0 being the loudest setting, values in between increasing in loudness. The range
    need not be linear. The loudest setting may be lower than the system's loudest possible setting;
    for example the user could have set a maximum volume.</p></li>
+  </ol>
+  </div>
+
+  <div algorithm>
+  <p>The <span data-x="media element">media element</span> <span>HTML element post-connection
+  steps</span>, given <var>insertedNode</var>, are:</p>
+
+  <ol>
+   <li>
+    <p>If <var>insertedNode</var>'s <span data-x="concept-media-muted-state">muted state</span>
+    is "<code data-x="">initial</code>", then: set <var>insertedNode</var>'s <span
+    data-x="concept-media-muted-state">muted state</span> to true if <var>insertedNode</var> has a
+    <code data-x="attr-media-muted">muted</code> attribute; otherwise false.</p>
+
+    <p class="note">No <code data-x="event-media-volumechange">volumechange</code> event is fired
+    even though the <code data-x="dom-media-muted">muted</code> IDL attribute changed. This is to
+    avoid firing the event for parser-inserted media elements with the <code
+    data-x="attr-media-muted">muted</code> content attribute, but it also affects script-inserted
+    media elements.</p>
+   </li>
   </ol>
   </div>
 
