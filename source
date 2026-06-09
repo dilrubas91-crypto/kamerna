@@ -38650,9 +38650,7 @@ interface <dfn interface>MediaError</dfn> {
   <ol>
    <li><p>Set this element's <span>is currently stalled</span> to false.</p></li>
 
-   <li><p>Abort any already-running instance of the <span
-   data-x="concept-media-load-algorithm">resource selection algorithm</span> for this
-   element.</p></li>
+   <li><p><span>Abort the overall resource selection</span> of this element.</p></li>
 
    <li><p>Let <var>pending tasks</var> be a list of all <span data-x="concept-task">tasks</span>
    from the <span>media element</span>'s <span>media element event task source</span> in one of the
@@ -38782,6 +38780,9 @@ interface <dfn interface>MediaError</dfn> {
    <!-- precondition: networkState == NETWORK_EMPTY or we're coming straight from the algorithm above
                       (where setting it to empty is commented out) -->
 
+   <li><p>Set the <span>media element</span>'s <span>in-progress resource selection child
+   pointer</span> to null.</p></li>
+
    <li><p>Set the element's <code data-x="dom-media-networkState">networkState</code> attribute to
    the <code data-x="dom-media-NETWORK_NO_SOURCE">NETWORK_NO_SOURCE</code> value.</p></li>
 
@@ -38814,8 +38815,7 @@ interface <dfn interface>MediaError</dfn> {
     <p>&#x231B; Otherwise, if the <span>media element</span> does not have an <span>assigned media provider
     object</span> and does not have a <code
     data-x="attr-media-src">src</code> attribute, but does have a <code>source</code> element child, then
-    let <var>mode</var> be <i>children</i> and let <var>candidate</var>
-    be the first such <code>source</code> element child in <span>tree order</span>.</p>
+    let <var>mode</var> be <i>children</i>.</p>
 
     <p>&#x231B; Otherwise, the <span>media element</span> has no <span>assigned media provider
     object</span> and has neither a <code
@@ -38920,135 +38920,20 @@ interface <dfn interface>MediaError</dfn> {
 
      <dd>
       <ol>
-       <li>
-        <p>&#x231B; Let <var>pointer</var> be a position defined by two adjacent nodes in the
-        <span>media element</span>'s child list, treating the start of the list (before the first
-        child in the list, if any) and end of the list (after the last child in the list, if any) as
-        nodes in their own right. One node is the node before <var>pointer</var>, and the
-        other node is the node after <var>pointer</var>. Initially, let <var>pointer</var> be the position between the <var>candidate</var> node and the
-        next node, if there are any, or the end of the list, if it is the last node.</p>
+       <li><p>&#x231B; Set the <span>media element</span>'s <span>in-progress resource selection
+       child pointer</span> to the position between the start of <span>media element</span>'s child
+       list and its first child.</p></li>
 
-        <p>As nodes are <span data-x="concept-node-insert-ext">inserted</span>, <span
-        data-x="concept-node-remove-ext">removed</span>, and <span
-        data-x="concept-node-move-ext">moved</span> into the <span>media element</span>,
-        <var>pointer</var> must be updated as follows:</p>
+       <li><p>&#x231B; <span>Continue the resource selection algorithm for children</span> given the
+       <span>media element</span>.</p></li>
 
-        <dl>
-         <dt>If a new node is <span data-x="concept-node-insert-ext">inserted</span> or <span
-         data-x="concept-node-move-ext">moved</span> between the two nodes that define
-         <var>pointer</var></dt>
-         <dd>Let <var>pointer</var> be the point between the node before <var>pointer</var> and the
-         new node. In other words, insertions at <var>pointer</var> go after
-         <var>pointer</var>.</dd>
+       <li><p>End the <span>synchronous section</span>, wait for <span>continue the resource
+       selection algorithm for children</span>'s <span data-x="in parallel">parallel</span> steps to
+       complete, and continue the remaining steps <span>in parallel</span>.</p></li>
 
-         <dt>If the node before <var>pointer</var> is removed</dt>
-         <dd>Let <var>pointer</var> be the point between the node after <var>pointer</var> and the
-         node before the node after <var>pointer</var>. In other words, <var>pointer</var> doesn't
-         move relative to the remaining nodes.</dd>
-
-         <dt>If the node after <var>pointer</var> is removed</dt>
-         <dd>Let <var>pointer</var> be the point between the node before <var>pointer</var> and the
-         node after the node before <var>pointer</var>. Just as with the previous case,
-         <var>pointer</var> doesn't move relative to the remaining nodes.</dd>
-        </dl>
-
-        <p>Other changes don't affect <var>pointer</var>.</p>
-       </li>
-
-       <li><p>&#x231B; <i>Process candidate</i>: If <var>candidate</var> does not have a
-       <code data-x="attr-source-src">src</code> attribute, or if its <code
-       data-x="attr-source-src">src</code> attribute's value is the empty string, then end the
-       <span>synchronous section</span>, and jump down to the <i>failed with elements</i> step
-       below.</p></li>
-
-       <li><p>&#x231B; If <var>candidate</var> has a <code data-x="attr-source-media">media</code>
-       attribute whose value does not <span data-x="matches the environment">match the
-       environment</span>, then end the <span>synchronous section</span>, and jump down to the
-       <i>failed with elements</i> step below.</p></li>
-
-       <li><p>&#x231B; Let <var>urlRecord</var> be the result of <span>encoding-parsing a URL</span>
-       given <var>candidate</var>'s <code data-x="attr-media-src">src</code> attribute's value,
-       relative to <var>candidate</var>'s <span>node document</span> when the <code
-       data-x="attr-media-src">src</code> attribute was last changed.</p>
-       <!-- i.e. changing <base> after src="" has no effect, but this is a terrible way of
-            specifying that. We should more eagerly parse instead? -->
-
-       <li><p>&#x231B; If <var>urlRecord</var> is failure, then end the <span>synchronous
-       section</span>, and jump down to the <i>failed with elements</i> step below.</p></li>
-
-       <li><p>&#x231B; If <var>candidate</var> has a <code
-       data-x="attr-source-type">type</code> attribute whose value, when parsed as a <span>MIME
-       type</span> (including any codecs described by the <code data-x="">codecs</code> parameter, for
-       types that define that parameter), represents <span>a type that the user agent knows it cannot
-       render</span>, then end the <span>synchronous section</span>, and jump down to the <i>failed with elements</i> step below.</p></li>
-
-       <li><p>&#x231B; Set the <code data-x="dom-media-currentSrc">currentSrc</code> attribute to
-       the result of applying the <span data-x="concept-url-serializer">URL serializer</span> to
-       <var>urlRecord</var>.</p></li>
-
-       <li><p>End the <span>synchronous section</span>, continuing the remaining steps
-       <span>in parallel</span>.</p></li>
-
-       <li><p>Run the <span data-x="concept-media-load-resource">resource fetch algorithm</span>
-       with <var>urlRecord</var>. If that algorithm returns without aborting <em>this</em> one,
-       then the load failed.</p></li>
-
-       <li><p><i>Failed with elements</i>: <span>Queue a media element task</span> given the
-       <span>media element</span> to <span data-x="concept-event-fire">fire an event</span> named
-       <code data-x="event-source-error">error</code> at <var>candidate</var>.</p></li>
-
-       <li><p><span>Await a stable state</span>. The <span>synchronous section</span>
-       consists of all the remaining steps of this algorithm until the algorithm says the
-       <span>synchronous section</span> has ended. (Steps in <span data-x="synchronous
-       section">synchronous sections</span> are marked with &#x231B;.)</p></li>
-
-       <li><p>&#x231B; <span>Forget the media element's media-resource-specific
-       tracks</span>.</p></li>
-
-       <li><p>&#x231B; <i>Find next candidate</i>: Let <var>candidate</var> be
-       null.</p></li>
-
-       <li><p>&#x231B; <i>Search loop</i>: If the node after <var>pointer</var> is
-       the end of the list, then jump to the <i>waiting</i> step below.</p></li>
-
-       <li><p>&#x231B; If the node after <var>pointer</var> is a <code>source</code> element,
-       let <var>candidate</var> be that element.</p></li>
-
-       <li><p>&#x231B; Advance <var>pointer</var> so that the node before <var>pointer</var> is now the node that was after <var>pointer</var>, and the node
-       after <var>pointer</var> is the node after the node that used to be after <var>pointer</var>, if any.</p></li>
-
-       <li><p>&#x231B; If <var>candidate</var> is null, jump back to the <i>search
-       loop</i> step. Otherwise, jump back to the <i>process candidate</i> step.</p></li>
-
-       <li><p>&#x231B; <i>Waiting</i>: Set the element's <code
-       data-x="dom-media-networkState">networkState</code> attribute to the <code
-       data-x="dom-media-NETWORK_NO_SOURCE">NETWORK_NO_SOURCE</code> value.</p></li>
-
-       <li><p>&#x231B; Set the element's <span>show poster flag</span> to true.</p></li>
-
-       <li><p>&#x231B; <span>Queue a media element task</span> given the <span>media element</span>
-       to set the element's <span>delaying-the-load-event flag</span> to false. This stops <span
-       data-x="delay the load event">delaying the load event</span>.</p></li>
-
-       <li><p>End the <span>synchronous section</span>, continuing the remaining steps
-       <span>in parallel</span>.</p></li>
-
-       <li><p>Wait until the node after <var>pointer</var> is a node other than the end of
-       the list. (This step might wait forever.)</p></li>
-
-       <li><p><span>Await a stable state</span>. The <span>synchronous section</span>
-       consists of all the remaining steps of this algorithm until the algorithm says the
-       <span>synchronous section</span> has ended. (Steps in <span data-x="synchronous
-       section">synchronous sections</span> are marked with &#x231B;.)</p></li>
-
-       <li><p>&#x231B; Set the element's <span>delaying-the-load-event flag</span> back to true (this
-       <span data-x="delay the load event">delays the load event</span> again, in case it hasn't been
-       fired yet).</p>
-
-       <li><p>&#x231B; Set the <code data-x="dom-media-networkState">networkState</code> back to <code
-       data-x="dom-media-NETWORK_LOADING">NETWORK_LOADING</code>.</p></li>
-
-       <li><p>&#x231B; Jump back to the <i>find next candidate</i> step above.</p></li>
+       <li><p>Return. The element won't attempt to load another resource until either this algorithm
+       or <span>continue the resource selection algorithm for children</span> are triggered
+       again.</p></li>
       </ol>
      </dd>
     </dl>
@@ -39078,6 +38963,204 @@ interface <dfn interface>MediaError</dfn> {
      data-x="delay the load event">delaying the load event</span>.</p></li>
     </ol>
    </li>
+  </ol>
+  </div>
+
+  <div algorithm>
+  <p>To <dfn>abort the overall resource selection</dfn> of a <span>media element</span>, abort its
+  <span data-x="concept-media-load-algorithm">resource selection algorithm</span>, if running, and
+  any <span>continue the resource selection algorithm for children</span> invocation running for it,
+  together with any <span data-x="concept-media-load-resource">resource fetch algorithm</span>
+  invoked therein, and set the <span>media element</span>'s <span>in-progress resource selection
+  child pointer</span> to null.</p>
+  </div>
+
+  <div algorithm>
+  <p>To <dfn>continue the resource selection algorithm for children</dfn> given a <span>media
+  element</span>:</p>
+
+  <ol>
+   <li><p>Let <var>pointer</var> be the <span>media element</span>'s <span>in-progress resource
+   selection child pointer</span>.</p></li>
+
+   <li><p>Let <var>candidate</var> be null.</p></li>
+
+   <li>
+    <p>While <var>candidate</var> is not a <code>source</code> element
+    and the node after <var>pointer</var> is not the end of the list:</p>
+
+    <ol>
+     <li><p>Set <var>candidate</var> to the node after <var>pointer</var>.</p></li>
+
+     <li><p>Advance <var>pointer</var> to the position between <var>candidate</var> and the next
+     node (or the end of the list).</p></li>
+    </ol>
+   </li>
+
+   <li><p>Set the <span>media element</span>'s <span>in-progress resource selection child
+   pointer</span> to <var>pointer</var>.</p></li>
+
+   <li>
+    <p>If <var>candidate</var> is not a <code>source</code> element:</p>
+
+    <ol>
+     <li><p>Set the <span>media element</span>'s <code
+     data-x="dom-media-networkState">networkState</code> attribute to the <code
+     data-x="dom-media-NETWORK_NO_SOURCE">NETWORK_NO_SOURCE</code> value.</p></li>
+
+     <li><p>Set the <span>media element</span>'s <span>show poster flag</span> to true.</p></li>
+
+     <li><p><span>Queue a media element task</span> given the <span>media element</span> to set the
+     <span>media element</span>'s <span>delaying-the-load-event flag</span> to false. This stops
+     <span data-x="delay the load event">delaying the load event</span>.</p></li>
+
+     <li>Return.</li>
+    </ol>
+   </li>
+
+   <li><p>Let <var>urlRecord</var> be the <span>media source child url record</span> of
+   <var>candidate</var>.</p></li>
+
+   <li><p>If <var>urlRecord</var> is not failure, set the <code
+   data-x="dom-media-currentSrc">currentSrc</code> attribute to the result of applying the <span
+   data-x="concept-url-serializer">URL serializer</span> to <var>urlRecord</var>.</p></li>
+
+   <li>
+    <p>Run the following steps <span>in parallel</span>:</p>
+
+    <ol>
+     <li><p>If <var>urlRecord</var> is not failure, run the <span
+     data-x="concept-media-load-resource">resource fetch algorithm</span> with <var>urlRecord</var>.
+     If that algorithm returns without aborting <em>this</em> one, then the load failed.</p></li>
+
+     <li><p><span>Queue a media element task</span> given the <span>media element</span> to <span
+     data-x="concept-event-fire">fire an event</span> named <code
+     data-x="event-source-error">error</code> at <var>candidate</var>.</p></li>
+
+     <li><p><span>Await a stable state</span>. The <span>synchronous section</span> consists of all
+     the remaining steps of this algorithm until the algorithm says the <span>synchronous
+     section</span> has ended. (Steps in <span data-x="synchronous section">synchronous
+     sections</span> are marked with &#x231B;.)</p></li>
+
+     <li><p>&#x231B; <span>Forget the media element's media-resource-specific tracks</span>.</p></li>
+
+     <li><p>&#x231B; <span>Continue the resource selection algorithm for children</span> given the
+     <span>media element</span>.</p></li>
+
+     <li><p>End the <span>synchronous section</span>, and wait for <span>continue the resource
+     selection algorithm for children</span>'s <span data-x="in parallel">parallel</span> steps to
+     complete.</p></li>
+    </ol>
+   </li>
+  </ol>
+  </div>
+
+
+  <div>
+  <p>A <span>media element</span> has an <dfn>in-progress resource
+  selection child pointer</dfn>, which is either null or a position
+  defined by two adjacent nodes in the <span>media element</span>'s
+  child list, treating the start of the list (before the first child
+  in the list, if any) and end of the list (after the last child in
+  the list, if any) as nodes in their own right. One node is the node
+  before the pointer, and the other node is the node after the
+  pointer. It is initially null.</p>
+
+  <p>As nodes are <span data-x="concept-node-insert-ext">inserted</span>, <span
+  data-x="concept-node-remove-ext">removed</span>, and <span
+  data-x="concept-node-move-ext">moved</span> into the <span>media element</span>, its
+  <span>in-progress resource selection child pointer</span>, if non-null, must be updated as
+  follows:</p>
+
+  <dl>
+   <dt>If a new node is <span data-x="concept-node-insert-ext">inserted</span> or <span
+   data-x="concept-node-move-ext">moved</span> between the two nodes that define the pointer</dt>
+   <dd>
+    <ol>
+     <li><p>Set the <span>in-progress resource selection child pointer</span> to the point between
+     the node before the pointer and the new node. In other words, insertions at the pointer go
+     after the pointer.</p></li>
+
+     <li><p><span>Await a stable state</span>. The <span>synchronous section</span> consists of all
+     the remaining steps of this algorithm. (Steps in the <span>synchronous section</span> are marked
+     with &#x231B;.)</p></li>
+
+     <li>
+      <p>&#x231B; If the <span>media element</span>'s <code
+      data-x="dom-media-networkState">networkState</code> is <code
+      data-x="dom-media-NETWORK_NO_SOURCE">NETWORK_NO_SOURCE</code>:</p>
+
+      <p class="note">This happens when the <span>continue the resource selection algorithm for
+      children</span> terminated due to having tried all the <code>source</code> elements and not
+      having found a suitable one. There is no other <span
+      data-x="concept-media-load-algorithm">resource selection algorithm</span> or <span>continue
+      the resource selection algorithm for children</span> currently running for this <span>media
+      element</span>.</p>
+
+      <ol>
+       <li><p>&#x231B; Set the <span>media element</span>'s <span>delaying-the-load-event flag</span> back to
+       true (this <span data-x="delay the load event">delays the load event</span> again, in case it
+       hasn't been fired yet).</p></li>
+
+       <li><p>&#x231B; Set the <span>media element</span>'s <code
+       data-x="dom-media-networkState">networkState</code> to <code
+       data-x="dom-media-NETWORK_LOADING">NETWORK_LOADING</code>.</p></li>
+
+       <li><p>&#x231B; Run the <span>continue the resource selection algorithm for children</span> given the
+       <span>media element</span>.</p></li>
+      </ol>
+     </li>
+    </ol>
+   </dd>
+
+   <dt>If the node before the pointer is removed</dt>
+   <dd>Set the <span>in-progress resource selection child pointer</span> to the point between the
+   node after the pointer and the node before the node after the pointer. In other words, the
+   pointer doesn't move relative to the remaining nodes.</dd>
+
+   <dt>If the node after the pointer is removed</dt>
+   <dd>Set the <span>in-progress resource selection child pointer</span> to be the point between the
+   node before the pointer and the node after the node before the pointer. Just as with the previous
+   case, the pointer doesn't move relative to the remaining nodes.</dd>
+  </dl>
+  </div>
+
+  <div algorithm>
+  <p>To get the <dfn>media source child url record</dfn> of a <code>source</code> element
+  <var>candidate</var>, run these steps. They return failure or a <span>URL record</span>.</p>
+
+  <ol>
+   <li>
+    <p>If any of the following conditions is true:</p>
+
+    <ul>
+     <li><p><var>candidate</var> does not have a <code data-x="attr-source-src">src</code>
+     attribute;</p></li>
+     <li><p><var>candidate</var>'s <code data-x="attr-source-src">src</code> attribute's value is
+     the empty string;</p></li>
+     <li><p>or <var>candidate</var> has a <code data-x="attr-source-media">media</code> attribute
+     whose value does not <span data-x="matches the environment">match the
+     environment</span>,</p></li>
+    </ul>
+
+    <p>then return failure.</p>
+   </li>
+
+   <li><p>Let <var>urlRecord</var> be the result of <span>encoding-parsing a URL</span>
+   given <var>candidate</var>'s <code data-x="attr-media-src">src</code> attribute's value,
+   relative to <var>candidate</var>'s <span>node document</span> when the <code
+   data-x="attr-media-src">src</code> attribute was last changed.</p>
+   <!-- i.e. changing <base> after src="" has no effect, but this is a terrible way of
+        specifying that. We should more eagerly parse instead? -->
+
+   <li><p>If <var>urlRecord</var> is failure, return failure.</p></li>
+
+   <li><p>If <var>candidate</var> has a <code data-x="attr-source-type">type</code> attribute
+   whose value, when parsed as a <span>MIME type</span> (including any codecs described by the
+   <code data-x="">codecs</code> parameter, for types that define that parameter), represents
+   <span>a type that the user agent knows it cannot render</span>, return failure.</p></li>
+
+   <li><p>Return <var>urlRecord</var>.</p></li>
   </ol>
   </div>
 
@@ -39721,8 +39804,8 @@ interface <dfn interface>MediaError</dfn> {
        <li><p><span data-x="concept-event-fire">Fire an event</span> named <code
        data-x="event-media-error">error</code> at the <span>media element</span>.</p></li>
 
-       <li><p>Abort the overall <span data-x="concept-media-load-algorithm">resource selection
-       algorithm</span>.</p></li>
+       <li><p><span>Abort the overall resource selection</span> of the <span>media
+       element</span>.</p></li>
       </ol>
      </dd>
 
@@ -39752,8 +39835,8 @@ interface <dfn interface>MediaError</dfn> {
        <li><p><span data-x="concept-event-fire">Fire an event</span> named <code
        data-x="event-media-error">error</code> at the <span>media element</span>.</p></li>
 
-       <li><p>Abort the overall <span data-x="concept-media-load-algorithm">resource selection
-       algorithm</span>.</p></li>
+       <li><p><span>Abort the overall resource selection</span> of the <span>media
+       element</span>.</p></li>
       </ol>
      </dd>
 
@@ -39791,8 +39874,7 @@ interface <dfn interface>MediaError</dfn> {
        <li><p>Set the element's <span>delaying-the-load-event flag</span> to false. This stops <span
        data-x="delay the load event">delaying the load event</span>.</p></li>
 
-       <li><p>Abort the overall <span data-x="concept-media-load-algorithm">resource selection
-       algorithm</span>.</p></li>
+       <li><p><span>Abort the overall resource selection</span> of the <span>media element</span>.</p></li>
       </ol>
      </dd>
 
@@ -39825,9 +39907,9 @@ interface <dfn interface>MediaError</dfn> {
    </li>
 
    <!-- this step is mentioned above, search for "final step" -->
-   <li><p><i>Final step</i>: If the user agent ever reaches this step (which can only happen if the entire resource
-   gets loaded and kept available): abort the overall <span
-   data-x="concept-media-load-algorithm">resource selection algorithm</span>.</p></li>
+   <li><p><i>Final step</i>: If the user agent ever reaches this step (which can only happen if the
+   entire resource gets loaded and kept available): <span>Abort the overall resource
+   selection</span> of the <span>media element</span>.</p></li>
   </ol>
   </div>
 
